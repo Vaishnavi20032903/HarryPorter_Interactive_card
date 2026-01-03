@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>3D Cards with Popup</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600&display=swap');
+
+    body {
+      background: #000;
+      margin: 0;
+      padding: 50px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: center;
+      font-family: 'Orbitron', sans-serif;
+      min-height: 100vh;
+    }
+
+    .music-toggle {
+      margin-bottom: 30px;
+    }
+
+    .music-toggle button {
+      background: #12b5f0;
+      color: #fff;
+      font-size: 16px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .container {
+      display: none;
+      gap: 30px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .card {
+      width: 300px;
+      height: 400px;
+      perspective: 1000px;
+      position: relative;
+      transition: transform 0.4s;
+      animation: glowPulse 2s infinite;
+    }
+
+    @keyframes glowPulse {
+      0% {
+        box-shadow: 0 0 10px #12b5f0;
+      }
+      50% {
+        box-shadow: 0 0 30px #12b5f0;
+      }
+      100% {
+        box-shadow: 0 0 10px #12b5f0;
+      }
+    }
+
+    .image-wrapper {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.6s;
+    }
+
+    .card:hover .image-wrapper {
+      transform: rotateY(180deg);
+    }
+
+    .front-img,
+    .hover-img {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      backface-visibility: hidden;
+      border-radius: 20px;
+    }
+
+    .front-img {
+      z-index: 1;
+    }
+
+    .hover-img {
+      transform: rotateY(180deg);
+    }
+
+    .name-label {
+      position: absolute;
+      bottom: 10px;
+      width: 100%;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.6);
+      color: #fff;
+      font-size: 20px;
+      padding: 10px;
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+
+    .card:hover .name-label {
+      opacity: 1;
+    }
+
+    /* Welcome popup */
+    .popup-card {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(1);
+      background: #fff;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 0 20px rgba(18, 181, 240, 0.5);
+      text-align: center;
+      z-index: 1000;
+      animation: fadeIn 0.6s ease;
+    }
+
+    .popup-card h2 {
+      margin-bottom: 10px;
+    }
+
+    .popup-card button {
+      font-size: 18px;
+      padding: 10px 25px;
+      background-color: #12b5f0;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .popup-card button:hover {
+      background-color: #0d8ec0;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translate(-50%, -60%) scale(0.9);
+      }
+      to {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+      }
+    }
+
+    /* Character Info Modal */
+    .info-modal {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #111;
+      color: white;
+      padding: 25px;
+      border-radius: 15px;
+      z-index: 2000;
+      text-align: center;
+      width: 90%;
+      max-width: 400px;
+      box-shadow: 0 0 20px #12b5f0;
+    }
+
+    .info-modal button {
+      margin-top: 15px;
+      background: #12b5f0;
+      border: none;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .card {
+        width: 90%;
+        height: 300px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- 🔊 Audio -->
+<audio id="pageSound" src="click.mp3" preload="auto"></audio>
+<audio id="bgMusic" src="bg.mp3" loop preload="auto"></audio>
+
+<!-- 🎵 Music Toggle -->
+<div class="music-toggle">
+  <button onclick="toggleMusic()">Toggle Music</button>
+</div>
+
+<!-- 🎉 Welcome popup -->
+<div class="popup-card" id="popupCard">
+  <h2>Welcome!</h2>
+  <p>Click to reveal the magic</p>
+  <button onclick="startExperience()">Click Me</button>
+</div>
+
+<!-- 🎴 Card Container -->
+<div class="container" id="cardSection">
+  <div class="card" data-name="Hermione Granger" data-info="Brightest witch of her age. Master of spells.">
+    <div class="image-wrapper">
+      <img src="harry2.png" class="front-img" alt="Front">
+      <img src="hermione.png" class="hover-img" alt="Back">
+      <div class="name-label">Hermione</div>
+    </div>
+  </div>
+
+  <div class="card" data-name="Harry Potter" data-info="The boy who lived. Leader of Dumbledore’s Army.">
+    <div class="image-wrapper">
+      <img src="harry2.png" class="front-img" alt="Front">
+      <img src="harry3.png" class="hover-img" alt="Back">
+      <div class="name-label">Harry</div>
+    </div>
+  </div>
+
+  <div class="card" data-name="Ron Weasley" data-info="Loyal friend, brave heart, and chess master.">
+    <div class="image-wrapper">
+      <img src="harry2.png" class="front-img" alt="Front">
+      <img src="ron1.png" class="hover-img" alt="Back">
+      <div class="name-label">Ron</div>
+    </div>
+  </div>
+</div>
+
+<!-- 🪄 Character Info Modal -->
+<div class="info-modal" id="infoModal">
+  <h2 id="charName">Character Name</h2>
+  <p id="charInfo">Character Description</p>
+  <button onclick="closeModal()">Close</button>
+</div>
+
+<!-- 🚀 Script -->
+<script>
+  function startExperience() {
+    document.getElementById("popupCard").style.display = "none";
+    document.getElementById("cardSection").style.display = "flex";
+    document.getElementById("pageSound").play();
+  }
+
+  function toggleMusic() {
+    const music = document.getElementById("bgMusic");
+    if (music.paused) {
+      music.play();
+    } else {
+      music.pause();
+    }
+  }
+
+  const cards = document.querySelectorAll('.card');
+  const infoModal = document.getElementById('infoModal');
+  const charName = document.getElementById('charName');
+  const charInfo = document.getElementById('charInfo');
+
+  cards.forEach(card => {
+    card.addEventListener('click', () => {
+      charName.textContent = card.getAttribute('data-name');
+      charInfo.textContent = card.getAttribute('data-info');
+      infoModal.style.display = 'block';
+    });
+  });
+
+  function closeModal() {
+    infoModal.style.display = 'none';
+  }
+</script>
+
+</body>
+</html>

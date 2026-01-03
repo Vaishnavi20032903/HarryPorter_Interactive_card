@@ -1,0 +1,80 @@
+body {
+  background: #000;
+  margin: 0;
+  padding: 50px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+.container {
+  display: flex;
+  gap: 30px;
+}
+
+.card {
+  width: 300px;
+  height: 400px;
+  perspective: 1000px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.image-wrapper {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  box-shadow: 0 0 15px #00f7ff;
+  transform-style: preserve-3d;
+  transition: transform 0.8s;
+}
+
+.front-img,
+.hover-img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  backface-visibility: hidden;
+  border-radius: 20px;
+}
+
+.front-img {
+  z-index: 1;
+  transform: rotateY(0deg);
+}
+
+.hover-img {
+  transform: rotateY(180deg);
+  z-index: 2;
+}
+
+/* Flip effect on hover */
+.card:hover .image-wrapper {
+  transform: rotateY(180deg);
+}
+
+.name-popup {
+  position: absolute;
+  bottom: 10px;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  color: #00f7ff;
+  background: rgba(0, 0, 0, 0.7);
+  padding: 10px 0;
+  font-size: 18px;
+  font-weight: bold;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  border-radius: 0 0 20px 20px;
+}
+
+.card:hover .name-popup {
+  opacity: 1;
+}
